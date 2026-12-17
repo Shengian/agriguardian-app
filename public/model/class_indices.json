@@ -1,1 +1,5 @@
-{"Blight1000": 0, "Healthy_1000": 1, "Phylosticta_LS_1000": 2}
+{
+  "Blight": 0,
+  "Healthy": 1,
+  "Phyllosticta": 2
+}

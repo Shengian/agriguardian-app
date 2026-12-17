@@ -1,5 +1,5 @@
 {
-    "Blight1000": {
+    "Blight": {
         "disease_name": {
         "english": "Cardamom Blight",
         "tamil": "ஏலக்காய் இலை கருகல் நோய்",
@@ -85,7 +85,7 @@
         }
     },
   
-  "Phylosticta_LS_1000": {
+  "Phyllosticta": {
   "disease_name": {
     "english": "Phylosticta Leaf Spot",
     "tamil": "ஏலக்காய் இலை புள்ளி நோய்",
@@ -179,7 +179,7 @@
     ]
   }
 },
-"Healthy_1000": {
+"Healthy": {
   "disease_name": {
     "english": "Healthy Cardamom Leaf",
     "tamil": "ஆரோக்கியமான ஏலக்காய் இலை",

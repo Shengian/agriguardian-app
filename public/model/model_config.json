@@ -1,6 +1,6 @@
 {
-  "modelFile": "/model/cardamom_model.tflite",
-  "preprocessing": "raw_0_255",
+  "modelFile": "/model/cardamom_mobileV2_model.tflite",
+  "preprocessing": "neg1_to_1",
   "colorOrder": "RGB",
   "inputSize": 224
 }
