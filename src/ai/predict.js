@@ -1,85 +1,124 @@
-console.log("🚀 predict.js loaded");
 import * as tf from "@tensorflow/tfjs";
+import * as tflite from "@tensorflow/tfjs-tflite/dist/tf-tflite.fesm.js";
 
-let model;
-let classIndices;
-let solutions;
+/**
+ * Preprocessing configuration for the active .tflite model.
+ * - "raw_0_255": RGB float32 in [0, 255] (used by current EfficientNetB0 model,
+ *   which embeds Rescaling(1/255) + ImageNet Normalization inside the TFLite graph).
+ * - "neg1_to_1": RGB float32 in [-1, 1] via (x - 127.5) / 127.5 (standard MobileNetV2
+ *   when exported without an internal Rescaling layer).
+ * - "zero_to_1": RGB float32 in [0, 1] via x / 255.
+ */
+export const MODEL_PREPROCESSING = "raw_0_255";
+
+let model = null;
+let modelLoadPromise = null;
+let classIndices = null;
+let solutions = null;
+let dataLoadPromise = null;
 
 export async function loadModel() {
-  if (!model) {
-    console.log("📦 loadModel called");
-    await tf.ready(); // Guarantee TFJS WebGL/CPU backend is absolutely initialized
+  if (model) return model;
+  if (modelLoadPromise) return modelLoadPromise;
 
-    await window.tflite.setWasmPath(
-      "https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-tflite/dist/"
-    );
+  modelLoadPromise = (async () => {
+    if (tf.getBackend() !== "cpu") {
+      await tf.setBackend("cpu");
+    }
+    await tf.ready();
 
-    console.log("⬇️ Fetching entire TFLite model to Blob Memory...");
+    // Serve WASM runtime locally from public/tflite/ so inference works completely offline.
+    tflite.setWasmPath("/tflite/");
+
     const modelResponse = await fetch("/model/cardamom_model.tflite");
     if (!modelResponse.ok) {
-      throw new Error("Failed to download TFLite model file HTTP " + modelResponse.status);
+      throw new Error(`Failed to load TFLite model (HTTP ${modelResponse.status})`);
     }
-    const modelBlob = await modelResponse.blob();
-    const modelUrl = URL.createObjectURL(modelBlob);
+    const modelBuffer = await modelResponse.arrayBuffer();
 
-    // 🔥 FATAL CRASH FIX: Android Webviews & Capacitor do not serve COOP/COEP HTTP headers.
-    // Without those headers, browsers structurally block 'SharedArrayBuffer' from loading.
-    // When XNNPACK tries to build its C++ Thread-Pool (spawning 4-8 threads randomly), the memory 
-    // instantiation is violently blocked by the browser, throwing a silent null-pointer Aborted() crash!
-    // Forcing { numThreads: 1 } mathematically locks XNNPACK strictly to the main thread!
-    model = await window.tflite.loadTFLiteModel(modelUrl, {
-      numThreads: 1
-    });
+    // Force single-threaded XNNPACK: Android WebView / Capacitor does not serve COOP/COEP
+    // headers, so SharedArrayBuffer is unavailable and multi-threading can abort.
+    const loaded = await tflite.loadTFLiteModel(modelBuffer, { numThreads: 1 });
 
-    console.log("✅ Model loaded securely via Blob Pointer (Single Threaded)");
-  }
+    // Warm up the WASM/XNNPACK runner once so the first user inference never returns
+    // uninitialized/zeroed buffers (observed returning 33.3% uniform output on first call).
+    const inputCfg = loaded.inputs?.[0];
+    const warmupShape = (inputCfg?.shape || [1, 224, 224, 3]).map((d) => (d > 0 ? d : 1));
+    const warmupDtype = inputCfg?.dtype === "int32" ? "int32" : "float32";
+    const warmupInput = tf.zeros(warmupShape, warmupDtype);
+    try {
+      const warmupOut = loaded.predict(warmupInput);
+      if (warmupOut?.dispose) {
+        warmupOut.dispose();
+      } else if (warmupOut) {
+        Object.values(warmupOut).forEach((t) => t?.dispose?.());
+      }
+    } finally {
+      warmupInput.dispose();
+    }
+
+    model = loaded;
+    return model;
+  })().catch((err) => {
+    modelLoadPromise = null;
+    throw err;
+  });
+
+  return modelLoadPromise;
 }
 
 async function loadData() {
-  if (!classIndices || !solutions) {
-    console.log("📄 Loading JSON mappings...");
-    try {
-      const [classRes, solRes] = await Promise.all([
-        fetch("/model/class_indices.json"),
-        fetch("/model/solution.json")
-      ]);
-      const classData = await classRes.json();
-      const solData = await solRes.json();
+  if (classIndices && solutions) return;
+  if (dataLoadPromise) return dataLoadPromise;
 
-      classIndices = {};
-      for (const [key, value] of Object.entries(classData)) {
-        classIndices[value] = key;
-      }
+  dataLoadPromise = (async () => {
+    const [classRes, solRes] = await Promise.all([
+      fetch("/model/class_indices.json"),
+      fetch("/model/solution.json"),
+    ]);
 
-      solutions = solData;
-      console.log("✅ Mappings loaded");
-    } catch (err) {
-      console.error("Failed to load JSON files", err);
+    if (!classRes.ok) {
+      throw new Error(`Failed to load class_indices.json (HTTP ${classRes.status})`);
     }
-  }
+    if (!solRes.ok) {
+      throw new Error(`Failed to load solution.json (HTTP ${solRes.status})`);
+    }
+
+    const classData = await classRes.json();
+    const solData = await solRes.json();
+
+    const inverted = {};
+    for (const [key, value] of Object.entries(classData)) {
+      inverted[value] = key;
+    }
+
+    classIndices = inverted;
+    solutions = solData;
+  })().catch((err) => {
+    dataLoadPromise = null;
+    throw err;
+  });
+
+  return dataLoadPromise;
 }
 
-function imageToTensor(imageElement, targetSize = 224, dtype = 'float32') {
+function imageToTensor(imageElement, targetSize = 224, dtype = "float32") {
   return tf.tidy(() => {
-    // 🔥 HIGH-PRECISION PIPELINE FIX:
-    // By previously drawing the image directly onto a tiny HTML `canvas` element, the browser
-    // natively applied a lightning-fast "nearest-neighbor" compression algorithm. This completely 
-    // destroyed the sharp textural metadata (leaf spots, veins) the AI requires to form high-confidence maps!
-    // We now construct the tensor from the FULL original physical image, and offload resizing to
-    // TensorFlow's dedicated mathematical bilinear convoluter (perfectly identical to Python's cv2.resize).
+    // Build tensor from the full image in RGB order and use TF bilinear resize
+    // to match Python PIL/OpenCV bilinear resizing without canvas downscaling blur.
     let tensor = tf.browser.fromPixels(imageElement);
-    
     tensor = tf.image.resizeBilinear(tensor, [targetSize, targetSize]);
 
-    // The python test_accuracy.py converts BGR to RGB, meaning the model expects RGB.
-    // tf.browser.fromPixels already returns RGB. We should NOT reverse to BGR.
-    // The python script also normalizes by (img / 127.5) - 1.0, which scales to [-1, 1].
-    
-    if (dtype === 'float32') {
-      // Scale to [-1, 1]
-      tensor = tensor.toFloat().sub(127.5).div(127.5);
-    } else if (dtype === 'int32') {
+    if (dtype === "int32") {
       tensor = tensor.toInt();
+    } else {
+      tensor = tensor.toFloat();
+      if (MODEL_PREPROCESSING === "neg1_to_1") {
+        tensor = tensor.sub(127.5).div(127.5);
+      } else if (MODEL_PREPROCESSING === "zero_to_1") {
+        tensor = tensor.div(255.0);
+      }
+      // "raw_0_255": keep RGB float32 values in [0, 255].
     }
 
     return tensor.expandDims(0);
@@ -88,67 +127,57 @@ function imageToTensor(imageElement, targetSize = 224, dtype = 'float32') {
 
 function getPrediction(tensor) {
   const output = model.predict(tensor);
-  
+
   let data;
   if (output.dataSync) {
     data = Array.from(output.dataSync());
   } else {
-    // Handle NamedTensorMap if model returns multiple
     const firstKey = Object.keys(output)[0];
     data = Array.from(output[firstKey].dataSync());
   }
 
-  // MATHEMATICAL SOFTMAX OVERRIDE:
-  // Automatically identify if the TFLite model outputting raw un-normalized linear Logit values 
-  // instead of a 0.0-1.0 probability spectrum. 
+  // Apply softmax if model returns unnormalized logits instead of probabilities.
   const sum = data.reduce((a, b) => a + b, 0);
   if (Math.abs(sum - 1.0) > 0.01) {
     const maxLogit = Math.max(...data);
-    const exps = data.map(x => Math.exp(x - maxLogit)); // stable exponential
+    const exps = data.map((x) => Math.exp(x - maxLogit));
     const sumExps = exps.reduce((a, b) => a + b, 0);
-    data = exps.map(x => x / sumExps);
+    data = exps.map((x) => x / sumExps);
   }
 
   const index = data.indexOf(Math.max(...data));
   const confidence = data[index];
 
-  // CRITICAL: Clean up WebAssembly memory pool to prevent Aborted() crash
   if (output.dispose) {
     output.dispose();
   } else {
-    Object.values(output).forEach(t => t.dispose());
+    Object.values(output).forEach((t) => t.dispose());
   }
 
   return { index, confidence };
 }
 
 /**
- * Run prediction on an image.
+ * Run on-device TFLite leaf disease prediction on an image.
  * @param {HTMLImageElement | HTMLCanvasElement} imageElement
- * @returns {Promise<{ disease: string; confidence: number; treatment: string; index: number }>}
+ * @returns {Promise<{ disease: object; confidence: number; treatment: object; description: object; prevention: object; index: number }>}
  */
 export async function runPrediction(imageElement) {
-  console.log("🔥 runPrediction called");
-  
-  // 🔥 FATAL CRASH FIX: By default, TFJS generates tensors as WebGL "GPU Textures".
-  // The C++ WASM TFLite engine cannot read GPU textures. When it attempts to read the underlying
-  // CPU data pointer, it receives a NULL ghost-pointer, which instantly triggers an unhandled Aborted() segfault!
-  // Forcing TFJS to use the 'cpu' backend guarantees the tensor is physically built in RAM!
-  await tf.setBackend('cpu');
-  
-  await loadModel();
-  await loadData();
+  // Force TFJS 'cpu' backend so tensors stay in RAM accessible to the C++ TFLite WASM runtime.
+  if (tf.getBackend() !== "cpu") {
+    await tf.setBackend("cpu");
+  }
+
+  await Promise.all([loadModel(), loadData()]);
 
   if (!model) {
     throw new Error("TFLite model is not loaded. Cannot run prediction.");
   }
 
-  // Dynamically detect Model architecture to prevent WASM Input Aborts
   const inputConfig = model.inputs[0];
-  const targetSize = (inputConfig && inputConfig.shape) ? (inputConfig.shape[1] || 224) : 224;
-  const targetDtype = (inputConfig && inputConfig.dtype) ? inputConfig.dtype : 'float32';
-  
-  // Convert image to tensor (using native constraints mapping)
+  const targetSize = inputConfig?.shape?.[1] || 224;
+  const targetDtype = inputConfig?.dtype || "float32";
+
   const tensor = imageToTensor(imageElement, targetSize, targetDtype);
 
   let index;
@@ -159,38 +188,40 @@ export async function runPrediction(imageElement) {
     index = pred.index;
     confidence = pred.confidence;
   } catch (err) {
+    throw new Error(`Prediction failed: ${err.message}`);
+  } finally {
     tensor.dispose();
-    throw new Error("Prediction failed: " + err.message);
   }
 
-  tensor.dispose();
+  const className = classIndices?.[index];
+  if (!className) {
+    throw new Error(`Predicted class index ${index} not found in class_indices.json`);
+  }
 
-  const className = classIndices ? classIndices[index] : "Blight1000";
-  const solutionData = solutions ? solutions[className] : null;
+  const solutionData = solutions?.[className] || null;
 
-  // Automatically construct fallbacks keeping the { english, tamil, malayalam } schema perfectly intact
-  const disease = solutionData?.disease_name || { 
-    english: className, 
-    tamil: className, 
-    malayalam: className 
+  const disease = solutionData?.disease_name || {
+    english: className,
+    tamil: className,
+    malayalam: className,
   };
-  
-  const description = solutionData?.description || { 
-    english: ["Disease detected."], 
-    tamil: ["நோய் கண்டறியப்பட்டது."], 
-    malayalam: ["രോഗം കണ്ടെത്തി."] 
+
+  const description = solutionData?.description || {
+    english: ["Disease detected."],
+    tamil: ["நோய் கண்டறியப்பட்டது."],
+    malayalam: ["രോഗം കണ്ടെത്തി."],
   };
-  
-  const treatment = solutionData?.solution || { 
-    english: ["Please consult an expert."], 
-    tamil: ["ஒரு நிபுணரை அணுகவும்."], 
-    malayalam: ["ഒരു കാർഷിക വിദഗ്ദ്ധനെ സമീപിക്കുക."] 
+
+  const treatment = solutionData?.solution || {
+    english: ["Please consult an expert."],
+    tamil: ["ஒரு நிபுணரை அணுகவும்."],
+    malayalam: ["ഒരു കാർഷിക വിദഗ്ദ്ധനെ സമീപിക്കുക."],
   };
-  
-  const prevention = solutionData?.prevention || { 
-    english: [], 
-    tamil: [], 
-    malayalam: [] 
+
+  const prevention = solutionData?.prevention || {
+    english: [],
+    tamil: [],
+    malayalam: [],
   };
 
   return {
@@ -202,4 +233,3 @@ export async function runPrediction(imageElement) {
     index,
   };
 }
-
