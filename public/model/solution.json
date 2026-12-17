@@ -1,0 +1,267 @@
+{
+    "Blight1000": {
+        "disease_name": {
+        "english": "Cardamom Blight",
+        "tamil": "ஏலக்காய் இலை கருகல் நோய்",
+        "malayalam": "ഏലക്ക ഇല ബ്ലൈറ്റ് രോഗം"
+        },
+        "description": {
+        "english": [
+            "Cardamom blight is a fungal disease that affects the leaves, stems, and sometimes young capsules of the cardamom plant.",
+            "The disease usually appears as brown or black lesions on the leaves which gradually expand and damage the leaf tissues.",
+            "Infected leaves may dry prematurely and fall off, reducing the plant's ability to perform photosynthesis.",
+            "The disease spreads rapidly during humid weather conditions, continuous rainfall, and poor air circulation in plantations.",
+            "If the infection is not managed early, it can weaken the plant and significantly reduce yield and crop quality.",
+            "Regular field monitoring helps farmers detect early symptoms such as dark spots or yellow halos around infected areas."
+        ],
+        "tamil": [
+            "ஏலக்காய் இலை கருகல் நோய் என்பது ஏலக்காய் செடிகளின் இலைகள் மற்றும் தண்டுகளை பாதிக்கும் பூஞ்சை நோயாகும்.",
+            "இது பொதுவாக இலைகளில் கருப்பு அல்லது பழுப்பு புள்ளிகளாக தோன்றும்.",
+            "பாதிக்கப்பட்ட இலைகள் விரைவில் உலர்ந்து விழும்.",
+            "அதிக ஈரப்பதம் மற்றும் மழை காரணமாக நோய் வேகமாக பரவும்.",
+            "சரியான கட்டுப்பாடு இல்லையெனில் விளைச்சல் குறையும்.",
+            "விவசாயிகள் ஆரம்ப அறிகுறிகளை கவனிக்க வேண்டும்."
+        ],
+        "malayalam": [
+            "എലക്ക ഇല ബ്ലൈറ്റ് ഒരു ഗുരുതരമായ ഫംഗസ് രോഗമാണ്.",
+            "ഇത് ഇലകളിൽ തവിട്ടുനിറമുള്ള അല്ലെങ്കിൽ കറുത്ത പാടുകളായി കാണപ്പെടുന്നു.",
+            "പാടുകൾ പിന്നീട് വലുതായി ഇലകളെ നശിപ്പിക്കും.",
+            "ഉയർന്ന ഈർപ്പം ഉള്ള സ്ഥലങ്ങളിൽ രോഗം വേഗത്തിൽ പടരുന്നു.",
+            "ചെടിയുടെ വളർച്ചയും വിളവും കുറയാം.",
+            "ആദ്യ ലക്ഷണങ്ങൾ കണ്ടെത്തുന്നത് വളരെ പ്രധാനമാണ്."
+        ]
+        },
+        "solution": {
+        "english": [
+            "Remove infected leaves immediately.",
+            "Destroy infected plant materials away from the plantation.",
+            "Spray copper fungicides like Copper Oxychloride.",
+            "Repeat spraying depending on infection severity.",
+            "Maintain proper plant spacing.",
+            "Improve sunlight exposure and airflow."
+        ],
+        "tamil": [
+            "பாதிக்கப்பட்ட இலைகளை உடனடியாக அகற்ற வேண்டும்.",
+            "நோயுற்ற பகுதிகளை வயலுக்கு வெளியே அழிக்க வேண்டும்.",
+            "Copper Oxychloride போன்ற பூஞ்சைநாசினிகளை தெளிக்க வேண்டும்.",
+            "மருந்து தெளிப்பை இடைவெளியில் மீண்டும் செய்ய வேண்டும்.",
+            "செடிகளுக்கு இடைவெளி விட்டு வளர்க்க வேண்டும்.",
+            "சூரியஒளி மற்றும் காற்றோட்டம் அதிகரிக்க வேண்டும்."
+        ],
+        "malayalam": [
+            "രോഗബാധിത ഇലകൾ ഉടൻ നീക്കം ചെയ്യണം.",
+            "രോഗബാധിത ഭാഗങ്ങൾ തോട്ടത്തിന് പുറത്തേക്ക് മാറ്റണം.",
+            "Copper Oxychloride പോലുള്ള ഫംഗിസൈഡുകൾ തളിക്കണം.",
+            "മരുന്ന് തളിക്കൽ ആവർത്തിക്കണം.",
+            "ചെടികൾക്കിടയിൽ അകലം പാലിക്കണം.",
+            "വായു പ്രവാഹം വർധിപ്പിക്കണം."
+        ]
+        },
+        "prevention": {
+        "english": [
+            "Maintain field sanitation.",
+            "Remove fallen leaves regularly.",
+            "Ensure proper drainage.",
+            "Monitor plants regularly.",
+            "Use balanced fertilization.",
+            "Maintain airflow in plantation."
+        ],
+        "tamil": [
+            "வயல் சுத்தமாக வைத்திருக்க வேண்டும்.",
+            "விழுந்த இலைகளை அகற்ற வேண்டும்.",
+            "நீர் தேங்காமல் கவனிக்க வேண்டும்.",
+            "செடிகளை அடிக்கடி கண்காணிக்க வேண்டும்.",
+            "சமநிலையான உரமிடல் செய்ய வேண்டும்.",
+            "காற்றோட்டம் இருக்க வேண்டும்."
+        ],
+        "malayalam": [
+            "തോട്ടം വൃത്തിയായി സൂക്ഷിക്കുക.",
+            "വീണ ഇലകൾ നീക്കം ചെയ്യുക.",
+            "വെള്ളം കെട്ടിനിൽക്കാതിരിക്കുക.",
+            "ചെടികളെ സ്ഥിരമായി പരിശോധിക്കുക.",
+            "സമതുലിതമായ വളപ്രയോഗം നടത്തുക.",
+            "വായു പ്രവാഹം ഉറപ്പാക്കുക."
+        ]
+        }
+    },
+  
+  "Phylosticta_LS_1000": {
+  "disease_name": {
+    "english": "Phylosticta Leaf Spot",
+    "tamil": "ஏலக்காய் இலை புள்ளி நோய்",
+    "malayalam": "ഏലക്ക ഇല പുള്ളി രോഗം"
+  },
+
+  "description": {
+    "english": [
+      "Phylosticta leaf spot is a fungal disease that commonly affects cardamom leaves.",
+      "The disease appears as small circular brown or black spots on the surface of leaves.",
+      "These spots gradually enlarge and sometimes develop yellow halos around them.",
+      "Severely infected leaves may dry and fall prematurely.",
+      "The infection reduces the photosynthesis capacity of the plant.",
+      "Humid weather and continuous rainfall encourage the spread of the disease."
+    ],
+
+    "tamil": [
+      "Phylosticta இலை புள்ளி நோய் என்பது ஏலக்காய் செடிகளின் இலைகளை பாதிக்கும் பூஞ்சை நோயாகும்.",
+      "இது ஆரம்பத்தில் இலைகளில் சிறிய பழுப்பு அல்லது கருப்பு புள்ளிகளாக தோன்றும்.",
+      "பின்னர் அந்த புள்ளிகள் பெரிதாகி மஞ்சள் வளையங்கள் உருவாகலாம்.",
+      "பாதிக்கப்பட்ட இலைகள் உலர்ந்து கீழே விழக்கூடும்.",
+      "இதனால் செடியின் ஒளிச்சேர்க்கை திறன் குறையும்.",
+      "அதிக ஈரப்பதம் மற்றும் மழை இந்த நோய் பரவலை அதிகரிக்கும்."
+    ],
+
+    "malayalam": [
+      "ഫൈലോസ്റ്റിക്ടാ ലീഫ് സ്പോട്ട് എന്നത് എലക്ക ചെടികളുടെ ഇലകളെ ബാധിക്കുന്ന ഒരു ഫംഗസ് രോഗമാണ്.",
+      "ഇത് ഇലകളിൽ ചെറിയ തവിട്ടുനിറമുള്ള അല്ലെങ്കിൽ കറുത്ത പാടുകളായി ആരംഭിക്കുന്നു.",
+      "പാടുകൾ പിന്നീട് വലുതാകുകയും മഞ്ഞ വളയങ്ങൾ രൂപപ്പെടുകയും ചെയ്യാം.",
+      "ബാധിച്ച ഇലകൾ ഉണങ്ങി താഴേക്ക് വീഴാം.",
+      "ഇത് ചെടിയുടെ ഫോട്ടോസിന്തസിസ് കഴിവ് കുറയ്ക്കും.",
+      "ഉയർന്ന ഈർപ്പംയും മഴയും രോഗം പടരാൻ കാരണമാകും."
+    ]
+  },
+
+  "solution": {
+    "english": [
+      "Remove infected leaves immediately to stop disease spread.",
+      "Destroy infected plant materials away from the plantation.",
+      "Spray fungicides such as Mancozeb or Carbendazim.",
+      "Repeat fungicide spraying depending on weather conditions.",
+      "Maintain proper spacing between plants.",
+      "Improve air circulation and sunlight exposure."
+    ],
+
+    "tamil": [
+      "நோயால் பாதிக்கப்பட்ட இலைகளை உடனடியாக அகற்ற வேண்டும்.",
+      "பாதிக்கப்பட்ட செடி பகுதிகளை வயலுக்கு வெளியே அழிக்க வேண்டும்.",
+      "Mancozeb அல்லது Carbendazim போன்ற பூஞ்சைநாசினிகளை தெளிக்க வேண்டும்.",
+      "மருந்து தெளிப்பை காலநிலையைப் பொறுத்து மீண்டும் செய்ய வேண்டும்.",
+      "செடிகளுக்கு இடையில் சரியான இடைவெளி இருக்க வேண்டும்.",
+      "சூரியஒளி மற்றும் காற்றோட்டம் அதிகரிக்க வேண்டும்."
+    ],
+
+    "malayalam": [
+      "രോഗബാധിത ഇലകൾ ഉടൻ നീക്കം ചെയ്യണം.",
+      "ബാധിച്ച സസ്യ ഭാഗങ്ങൾ തോട്ടത്തിന് പുറത്തേക്ക് മാറ്റണം.",
+      "Mancozeb അല്ലെങ്കിൽ Carbendazim പോലുള്ള ഫംഗിസൈഡുകൾ തളിക്കണം.",
+      "കാലാവസ്ഥ അനുസരിച്ച് മരുന്ന് തളിക്കൽ ആവർത്തിക്കണം.",
+      "ചെടികൾക്കിടയിൽ മതിയായ അകലം പാലിക്കണം.",
+      "വായു പ്രവാഹവും സൂര്യപ്രകാശവും വർധിപ്പിക്കുക."
+    ]
+  },
+
+  "prevention": {
+    "english": [
+      "Regularly inspect plants for early disease symptoms.",
+      "Maintain field hygiene by removing plant debris.",
+      "Avoid excessive irrigation that increases humidity.",
+      "Ensure proper drainage in the plantation.",
+      "Maintain balanced fertilization.",
+      "Use healthy planting materials."
+    ],
+
+    "tamil": [
+      "செடிகளை அடிக்கடி பரிசோதித்து நோயை ஆரம்ப கட்டத்திலேயே கண்டறிய வேண்டும்.",
+      "வயலில் விழுந்த இலைகள் மற்றும் கழிவுகளை அகற்றி சுத்தமாக வைத்திருக்க வேண்டும்.",
+      "அதிக நீர்ப்பாசனம் தவிர்க்க வேண்டும்.",
+      "நீர் தேங்காமல் வடிகால் அமைப்பு இருக்க வேண்டும்.",
+      "சமநிலையான உரமிடல் செய்ய வேண்டும்.",
+      "ஆரோக்கியமான நாற்றுகளை பயன்படுத்த வேண்டும்."
+    ],
+
+    "malayalam": [
+      "ചെടികളെ സ്ഥിരമായി പരിശോധിച്ച് രോഗം ആദ്യം കണ്ടെത്തുക.",
+      "വീണ ഇലകളും അവശിഷ്ടങ്ങളും നീക്കം ചെയ്ത് തോട്ടം വൃത്തിയായി സൂക്ഷിക്കുക.",
+      "അധിക ജലസേചനം ഒഴിവാക്കുക.",
+      "ശരിയായ ഡ്രെയിനേജ് സംവിധാനം ഉറപ്പാക്കുക.",
+      "സമതുലിതമായ വളപ്രയോഗം നടത്തുക.",
+      "ആരോഗ്യമുള്ള നാഴികൾ ഉപയോഗിക്കുക."
+    ]
+  }
+},
+"Healthy_1000": {
+  "disease_name": {
+    "english": "Healthy Cardamom Leaf",
+    "tamil": "ஆரோக்கியமான ஏலக்காய் இலை",
+    "malayalam": "ആരോഗ്യമുള്ള ഏലക്ക ഇല"
+  },
+  "description": {
+    "english": [
+      "A healthy cardamom leaf appears bright green and fresh.",
+      "Healthy leaves are free from spots, lesions, or discoloration.",
+      "The leaf structure remains firm and well shaped.",
+      "Healthy plants show steady growth and proper leaf development.",
+      "Such plants can perform photosynthesis efficiently.",
+      "Good agricultural practices help maintain plant health."
+    ],
+    "tamil": [
+      "ஆரோக்கியமான ஏலக்காய் இலை பச்சை நிறத்தில் புதுமையாக காணப்படும்.",
+      "இலைகளில் எந்த புள்ளிகளும் அல்லது நிற மாற்றங்களும் இருக்காது.",
+      "இலைகள் உறுதியான வடிவத்தில் இருக்கும்.",
+      "ஆரோக்கியமான செடிகள் நல்ல வளர்ச்சியைக் காட்டும்.",
+      "இத்தகைய செடிகள் ஒளிச்சேர்க்கையை சிறப்பாக செய்கின்றன.",
+      "சரியான வேளாண்மை பராமரிப்பு செடியின் ஆரோக்கியத்தை பாதுகாக்கும்."
+    ],
+    "malayalam": [
+      "ആരോഗ്യകരമായ എലക്ക ഇല തിളങ്ങുന്ന പച്ച നിറത്തിൽ കാണപ്പെടുന്നു.",
+      "പാടുകളോ നിറമാറ്റങ്ങളോ ഇല്ലാത്ത ഇലകൾ ആരോഗ്യകരമാണ്.",
+      "ഇലയുടെ ഘടന ഉറച്ചതായിരിക്കും.",
+      "ആരോഗ്യകരമായ ചെടികൾ സ്ഥിരമായ വളർച്ച കാണിക്കും.",
+      "ഇവ ഫോട്ടോസിന്തസിസ് കാര്യക്ഷമമായി നടത്തും.",
+      "ശരിയായ കൃഷി രീതികൾ ചെടിയുടെ ആരോഗ്യം നിലനിർത്തും."
+    ]
+  },
+  "solution": {
+    "english": [
+      "No treatment is required because the plant is healthy.",
+      "Continue proper irrigation practices.",
+      "Apply balanced fertilizers regularly.",
+      "Monitor plants periodically.",
+      "Maintain proper plant spacing.",
+      "Keep the plantation clean."
+    ],
+    "tamil": [
+      "செடி ஆரோக்கியமாக இருப்பதால் எந்த சிகிச்சையும் தேவையில்லை.",
+      "சரியான நீர்ப்பாசனம் தொடர வேண்டும்.",
+      "சமநிலையான உரமிடல் செய்ய வேண்டும்.",
+      "செடிகளை அடிக்கடி பரிசோதிக்க வேண்டும்.",
+      "சரியான இடைவெளியில் செடிகளை வளர்க்க வேண்டும்.",
+      "வயலை சுத்தமாக வைத்திருக்க வேண்டும்."
+    ],
+    "malayalam": [
+      "ചെടി ആരോഗ്യകരമായതിനാൽ പ്രത്യേക ചികിത്സ ആവശ്യമില്ല.",
+      "ശരിയായ ജലസേചനം തുടരുക.",
+      "സമതുലിതമായ വളങ്ങൾ നൽകുക.",
+      "ചെടികളെ ഇടയ്ക്കിടെ പരിശോധിക്കുക.",
+      "ചെടികൾക്കിടയിൽ അകലം പാലിക്കുക.",
+      "തോട്ടം വൃത്തിയായി സൂക്ഷിക്കുക."
+    ]
+  },
+  "prevention": {
+    "english": [
+      "Regularly monitor plants.",
+      "Maintain good drainage.",
+      "Avoid excessive irrigation.",
+      "Maintain proper shade management.",
+      "Use organic fertilizers.",
+      "Follow integrated pest management practices."
+    ],
+    "tamil": [
+      "செடிகளை அடிக்கடி கண்காணிக்க வேண்டும்.",
+      "நல்ல வடிகால் அமைப்பு இருக்க வேண்டும்.",
+      "அதிக நீர்ப்பாசனம் தவிர்க்க வேண்டும்.",
+      "சரியான நிழல் மேலாண்மை செய்ய வேண்டும்.",
+      "உயிர்ச்சத்து உரங்களை பயன்படுத்த வேண்டும்.",
+      "பூச்சி மேலாண்மை முறைகளை பின்பற்ற வேண்டும்."
+    ],
+    "malayalam": [
+      "ചെടികളെ സ്ഥിരമായി നിരീക്ഷിക്കുക.",
+      "ശരിയായ ഡ്രെയിനേജ് സംവിധാനം ഉറപ്പാക്കുക.",
+      "അധിക ജലസേചനം ഒഴിവാക്കുക.",
+      "ശരിയായ നിഴൽ നിയന്ത്രണം പാലിക്കുക.",
+      "ജൈവവളങ്ങൾ ഉപയോഗിക്കുക.",
+      "കീടനിയന്ത്രണ രീതികൾ പിന്തുടരുക."
+    ]
+  }
+}
+}

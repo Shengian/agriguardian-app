@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <body>
+    <h1>Testing Model Fetch</h1>
+    <img id="test-img" src="/logo.jpeg" width="224" height="224" />
+    <script defer src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-tflite"></script>
+    <script type="module">
+      import { runPrediction } from '/src/ai/predict.js';
+      
+      window.onload = async () => {
+        try {
+          console.log("Starting prediction...");
+          const img = document.getElementById("test-img");
+          const result = await runPrediction(img);
+          console.log("Prediction success:", result);
+          document.body.innerHTML += "<h2 style='color:green'>Success</h2>";
+        } catch (err) {
+          console.error("PREDICTION_ERROR:", err);
+          document.body.innerHTML += "<h2 style='color:red'>" + err.message + "</h2>";
+        }
+      };
+    </script>
+  </body>
+</html>

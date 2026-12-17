@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-tflite"></script>
+</head>
+<body>
+    <pre id="output">Loading model...</pre>
+    <script>
+        async function run() {
+            try {
+                await tf.setBackend('cpu');
+                tflite.setWasmPath("https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-tflite/dist/");
+                const res = await fetch("/model/cardamom_model.tflite");
+                const model = await tflite.loadTFLiteModel(await res.arrayBuffer(), {numThreads: 1});
+
+                document.getElementById('output').innerText = JSON.stringify(model.outputs, null, 2);
+            } catch (err) {
+                document.getElementById('output').innerText = "ERROR\n" + err.toString();
+            }
+        }
+        run();
+    </script>
+</body>
+</html>
