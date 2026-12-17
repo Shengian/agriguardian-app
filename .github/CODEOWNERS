@@ -1,0 +1,6 @@
+# Require owner review for core AI pipeline, Android native config, and build setup
+/src/ai/                 @Shengian
+/android/                @Shengian
+/capacitor.config.json   @Shengian
+/package.json            @Shengian
+/index.html              @Shengian

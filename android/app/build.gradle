@@ -41,8 +41,6 @@ dependencies {
 
     implementation project(':capacitor-android')
     implementation project(':capacitor-cordova-android-plugins')
-
-    implementation "org.tensorflow:tensorflow-lite:2.14.0"
 }
 
 apply from: 'capacitor.build.gradle'

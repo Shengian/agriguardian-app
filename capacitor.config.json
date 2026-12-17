@@ -1,6 +1,6 @@
 {
   "appId": "com.example.app",
-  "appName": "agriguardian-app",
+  "appName": "AgriGuardian",
   "webDir": "dist",
   "server": {
     "cleartext": true,

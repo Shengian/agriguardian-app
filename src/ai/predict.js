@@ -2,22 +2,68 @@ import * as tf from "@tensorflow/tfjs";
 import * as tflite from "@tensorflow/tfjs-tflite/dist/tf-tflite.fesm.js";
 
 /**
- * Preprocessing configuration for the active .tflite model.
- * - "raw_0_255": RGB float32 in [0, 255] (used by current EfficientNetB0 model,
- *   which embeds Rescaling(1/255) + ImageNet Normalization inside the TFLite graph).
- * - "neg1_to_1": RGB float32 in [-1, 1] via (x - 127.5) / 127.5 (standard MobileNetV2
- *   when exported without an internal Rescaling layer).
+ * Default model configuration (overridden at runtime by /model/model_config.json).
+ * - "raw_0_255": RGB float32 in [0, 255] (EfficientNetB0 with internal Rescaling/Normalization).
+ * - "neg1_to_1": RGB float32 in [-1, 1] via (x - 127.5) / 127.5 (standard MobileNetV2 without internal Rescaling).
  * - "zero_to_1": RGB float32 in [0, 1] via x / 255.
  */
-export const MODEL_PREPROCESSING = "raw_0_255";
+const DEFAULT_MODEL_CONFIG = {
+  modelFile: "/model/cardamom_model.tflite",
+  preprocessing: "raw_0_255",
+  colorOrder: "RGB",
+  inputSize: 224,
+};
 
 let model = null;
 let modelLoadPromise = null;
+let modelConfig = { ...DEFAULT_MODEL_CONFIG };
 let classIndices = null;
 let solutions = null;
 let dataLoadPromise = null;
 
+async function loadData() {
+  if (classIndices && solutions) return;
+  if (dataLoadPromise) return dataLoadPromise;
+
+  dataLoadPromise = (async () => {
+    const [classRes, solRes, cfgRes] = await Promise.all([
+      fetch("/model/class_indices.json"),
+      fetch("/model/solution.json"),
+      fetch("/model/model_config.json").catch(() => null),
+    ]);
+
+    if (!classRes.ok) {
+      throw new Error(`Failed to load class_indices.json (HTTP ${classRes.status})`);
+    }
+    if (!solRes.ok) {
+      throw new Error(`Failed to load solution.json (HTTP ${solRes.status})`);
+    }
+
+    const classData = await classRes.json();
+    const solData = await solRes.json();
+
+    if (cfgRes && cfgRes.ok) {
+      const cfgData = await cfgRes.json();
+      modelConfig = { ...DEFAULT_MODEL_CONFIG, ...cfgData };
+    }
+
+    const inverted = {};
+    for (const [key, value] of Object.entries(classData)) {
+      inverted[value] = key;
+    }
+
+    classIndices = inverted;
+    solutions = solData;
+  })().catch((err) => {
+    dataLoadPromise = null;
+    throw err;
+  });
+
+  return dataLoadPromise;
+}
+
 export async function loadModel() {
+  await loadData();
   if (model) return model;
   if (modelLoadPromise) return modelLoadPromise;
 
@@ -27,10 +73,11 @@ export async function loadModel() {
     }
     await tf.ready();
 
-    // Serve WASM runtime locally from public/tflite/ so inference works completely offline.
+    // Serve WASM runtime locally from public/tflite/ so inference works offline.
     tflite.setWasmPath("/tflite/");
 
-    const modelResponse = await fetch("/model/cardamom_model.tflite");
+    const modelPath = modelConfig.modelFile || DEFAULT_MODEL_CONFIG.modelFile;
+    const modelResponse = await fetch(modelPath);
     if (!modelResponse.ok) {
       throw new Error(`Failed to load TFLite model (HTTP ${modelResponse.status})`);
     }
@@ -43,7 +90,9 @@ export async function loadModel() {
     // Warm up the WASM/XNNPACK runner once so the first user inference never returns
     // uninitialized/zeroed buffers (observed returning 33.3% uniform output on first call).
     const inputCfg = loaded.inputs?.[0];
-    const warmupShape = (inputCfg?.shape || [1, 224, 224, 3]).map((d) => (d > 0 ? d : 1));
+    const warmupShape = (inputCfg?.shape || [1, modelConfig.inputSize || 224, modelConfig.inputSize || 224, 3]).map((d) =>
+      d > 0 ? d : 1
+    );
     const warmupDtype = inputCfg?.dtype === "int32" ? "int32" : "float32";
     const warmupInput = tf.zeros(warmupShape, warmupDtype);
     try {
@@ -67,58 +116,26 @@ export async function loadModel() {
   return modelLoadPromise;
 }
 
-async function loadData() {
-  if (classIndices && solutions) return;
-  if (dataLoadPromise) return dataLoadPromise;
-
-  dataLoadPromise = (async () => {
-    const [classRes, solRes] = await Promise.all([
-      fetch("/model/class_indices.json"),
-      fetch("/model/solution.json"),
-    ]);
-
-    if (!classRes.ok) {
-      throw new Error(`Failed to load class_indices.json (HTTP ${classRes.status})`);
-    }
-    if (!solRes.ok) {
-      throw new Error(`Failed to load solution.json (HTTP ${solRes.status})`);
-    }
-
-    const classData = await classRes.json();
-    const solData = await solRes.json();
-
-    const inverted = {};
-    for (const [key, value] of Object.entries(classData)) {
-      inverted[value] = key;
-    }
-
-    classIndices = inverted;
-    solutions = solData;
-  })().catch((err) => {
-    dataLoadPromise = null;
-    throw err;
-  });
-
-  return dataLoadPromise;
-}
-
 function imageToTensor(imageElement, targetSize = 224, dtype = "float32") {
   return tf.tidy(() => {
-    // Build tensor from the full image in RGB order and use TF bilinear resize
-    // to match Python PIL/OpenCV bilinear resizing without canvas downscaling blur.
     let tensor = tf.browser.fromPixels(imageElement);
     tensor = tf.image.resizeBilinear(tensor, [targetSize, targetSize]);
+
+    if ((modelConfig.colorOrder || "RGB").toUpperCase() === "BGR") {
+      tensor = tensor.reverse(-1);
+    }
 
     if (dtype === "int32") {
       tensor = tensor.toInt();
     } else {
       tensor = tensor.toFloat();
-      if (MODEL_PREPROCESSING === "neg1_to_1") {
+      const mode = modelConfig.preprocessing || "raw_0_255";
+      if (mode === "neg1_to_1") {
         tensor = tensor.sub(127.5).div(127.5);
-      } else if (MODEL_PREPROCESSING === "zero_to_1") {
+      } else if (mode === "zero_to_1") {
         tensor = tensor.div(255.0);
       }
-      // "raw_0_255": keep RGB float32 values in [0, 255].
+      // "raw_0_255": keep float32 values in [0, 255].
     }
 
     return tensor.expandDims(0);
@@ -163,19 +180,18 @@ function getPrediction(tensor) {
  * @returns {Promise<{ disease: object; confidence: number; treatment: object; description: object; prevention: object; index: number }>}
  */
 export async function runPrediction(imageElement) {
-  // Force TFJS 'cpu' backend so tensors stay in RAM accessible to the C++ TFLite WASM runtime.
   if (tf.getBackend() !== "cpu") {
     await tf.setBackend("cpu");
   }
 
-  await Promise.all([loadModel(), loadData()]);
+  await loadModel();
 
   if (!model) {
     throw new Error("TFLite model is not loaded. Cannot run prediction.");
   }
 
   const inputConfig = model.inputs[0];
-  const targetSize = inputConfig?.shape?.[1] || 224;
+  const targetSize = inputConfig?.shape?.[1] || modelConfig.inputSize || 224;
   const targetDtype = inputConfig?.dtype || "float32";
 
   const tensor = imageToTensor(imageElement, targetSize, targetDtype);
