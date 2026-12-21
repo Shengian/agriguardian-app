@@ -1,5 +1,5 @@
 {
-  "modelFile": "/model/cardamom_mobileV2_model.tflite",
+  "modelFile": "/model/agriguardian_improved_float32.tflite",
   "preprocessing": "neg1_to_1",
   "colorOrder": "RGB",
   "inputSize": 224
